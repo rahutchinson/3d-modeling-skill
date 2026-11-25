@@ -1,0 +1,8 @@
+{
+  "engine": "build123d",
+  "build": "cad/build.py",
+  "port": 8779,
+  "targets": [{"name": "naive"}, {"name": "soft"}, {"name": "facet"}, {"name": "skeletal"}, {"name": "blend"}],
+  "params": [],
+  "probe": []
+}

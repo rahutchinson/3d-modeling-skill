@@ -1,4 +1,4 @@
-# scadview — live OpenSCAD viewer
+# scadview: live viewer for OpenSCAD and build123d projects
 
 A single-file Python server (stdlib only) plus a three.js page. It renders
 any target of the project with the system `openscad`, serves the STL to the
@@ -45,6 +45,9 @@ The `template/` Makefile wraps this as `make view`.
 | `targets[].defines` | extra `-D` flags, e.g. `PART="lid"` or a gauge value |
 | `targets[].slow` | `"~20 s"` or `true`: never auto-render, show a button |
 | `params[]` | sliders; `min`/`max`/`step` required, `default` read from `params_file` if omitted, `tag` is `UNVERIFIED` / `PLACEHOLDER` / `""`, `note` is the caption |
+| `engine` | `"openscad"` (default) or `"build123d"` |
+| `build` | build123d: the project's build script (default `cad/build.py`) |
+| `python` | build123d: the interpreter (default `$B3D_PYTHON`, then `b3dpy` on PATH, then `python3`) |
 | `probe[]` | variables from `params_file` shown in the derived-values panel with their delta from the defaults |
 
 Edits to `scadview.json` are picked up without a restart (reload the page).
@@ -88,3 +91,17 @@ Edits to `scadview.json` are picked up without a restart (reload the page).
 - OpenSCAD 2021.01 ignores `-D '$preview=true'` for `$fa`/`$fs` ternaries,
   so the draft tier sets `$fa`/`$fs` directly.
 - Renders go to `.scadview-cache/` in the project; gitignore it.
+
+## build123d projects
+
+With `"engine": "build123d"` a target needs only a `name`, which is passed to
+the build script. `defines` become `--set k=v`, and so do slider values. The
+script has to answer two calls (`template-b3d/cad/build.py` does):
+
+- `build.py --stl FILE [--stl-tol T] [--set k=v]... TARGET`: write the STL and
+  print report lines on stdout (shown in the bar the way ECHO lines are).
+- `build.py --probe a,b [--set k=v]...`: print `PROBE {"a": 1.0, ...}`, or
+  `ERROR: <message>` when a guard rail fails.
+
+Draft quality asks for a 0.05 mm chordal tolerance and fine asks for 0.01.
+The watcher re-renders on any `.py` save under the project.

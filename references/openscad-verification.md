@@ -72,6 +72,12 @@ params.scad-driven workflow.
   `Vertices`/`Facets`), so a fused-parts volume count needs
   `--rscad-engine=2021`. `--summary all` adds the bounding box, handy
   for locating an interference hit.
+  **The nightly can be wrong.** On 2026-11-20 it rendered the cabinet-lock
+  drill jig 15 mm³ light: part of the top layer, under the engraved "R",
+  was missing. That was reproducible, and `--rscad-engine=2021` plus the
+  committed STL agreed with each other. A render that's used as a
+  *reference* (porting, a refactor diff) goes through 2021, and `stldiff`
+  (tools/b3d) locates the disagreement. [measured]
 - `render(convexity=n)` around a heavy subtree caches it as a mesh —
   duplicated/translated instances reuse the cache instead of
   re-evaluating the CSG.

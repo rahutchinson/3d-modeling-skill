@@ -26,6 +26,36 @@
 The most valuable section of this skill. One entry per empirical
 finding. Newest first. Format: value, part/coupon, date, verdict.
 
+- **A solid tray on solid legs: too much plastic, needed support, WARPED.**
+  Kettle scale stand rev C (from a paperloop sketch): 182 × 182 mm, a 4 mm
+  solid floor and 8 mm lip on two solid 10 × 182 × 38 mm legs. 299 cm³,
+  a 162 mm tunnel ceiling printed on support, 4 h 17 m on the K1 SE in
+  PETG. One run cancelled at 54%, the next finished and warped. User
+  verdict: "way too much filament ... hard and long to print and failed
+  because of warping", and it took three revisions that only added
+  fillets. Rebuilt as rev D: a lip-and-45°-seat ring on four corner legs,
+  printed rim-down. 57 cm³ (−81%), sliced ~65 g / ~1.5 h, no support.
+  **Rev D is NOT PRINTED YET: log its result here.**
+  **Rule: model the structure (edge to rest on, points to stand on), not
+  the envelope (tray, walls). Run `printcheck` before handing anything
+  over. See `lean-structure.md`.** [measured, 2026-11-24, kettle-scale-stand]
+
+- **Large hollow PETG fittings: model a constant-thickness shell, not a
+  solid body with a cavity cut out. CONFIRMED.** The rainwater double
+  return was first a solid stadium with a hemisphere dome around a 45°
+  plenum: 1048 cm³, mostly infill, cancelled at 75% after ~9 h for using
+  too much filament. Redesigned so the outside follows the cavity:
+  - a 4 mm hip roof parallel to the inner 45° roof
+  - 5 mm socket walls
+  - the web between sockets hollowed into a pocket open to the bed, with
+    a 45° stepped roof (offset 0.5 mm per 0.5 mm up) as built-in support
+
+  Result: 394 cm³ (−62%), 7 h 07 m, no supports. Two printed, verdict
+  "fantastic". **Rule: when a part only has to enclose a flow path, offset
+  the cavity by the wall instead of hulling the outside. Hollow any solid
+  web from the bed with a stepped 45° roof.** The user does not care how
+  these parts look. [measured, 2026-11-11/12, rainwater-collection]
+
 - **Print-in-place in PETG, 0.4 mm gaps: WORKED.** This is the
   cabinet-lock rotor, printed inside its stator, door face down. All gaps
   at rest were at least 0.4 mm:
@@ -97,7 +127,19 @@ finding. Newest first. Format: value, part/coupon, date, verdict.
   **Rule: perforated/honeycomb faces get printed flat on the bed, not
   upright.** [measured, 2026-07 failure / 2026-08 confirmation]
 
+- **45° dovetail slide fit at 0.2 mm/side (normal to every face) — WORKS.**
+  by-door-hooks: a 10→18 mm, 4 mm tall dovetail mount and a channel cut
+  0.2 mm bigger (offset of every face), both printed back-on-the-bed in
+  PETG, channel flanks as 45° overhangs and a ~19 mm ceiling bridge.
+  User verdict: "I used the shaker and they work ok." Gauges for
+  0.15–0.35 exist but weren't needed. [measured, 2026-11]
+
 ## TODO (fill from real prints)
+
+- Kettle stand rev D: does a 2.4 mm ring with R14 corners stay flat at
+  179 mm? Does the kettle base sit well on a 45° seat?
+- `printcheck --slice` hours against real prints (one point so far: 4.7 h
+  estimated, 4 h 17 m real).
 
 - First-layer / elephant-foot compensation that works on this bed.
 - Hole diameter shrinkage (design Ø vs measured Ø) for PETG.

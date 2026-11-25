@@ -21,6 +21,11 @@ local confirmation.
 
 ## Bridges, overhangs, support
 
+- **Support is a design failure.** Reshape or reorient until `printcheck`
+  shows none; the recipes are in `lean-structure.md` ("Designing support
+  out"). Never offer the user "print it with supports" as an option.
+  [measured: kettle stand rev C, 162 mm ceiling, 2026-11-24]
+
 - Short bridges (≲ 20–25 mm) over a handle or slot are fine; long or
   repeated perimeter bridges are not. [measured: v4 honeycomb walls]
 - Never put support inside a small pocket whose fit matters — residue
@@ -41,10 +46,24 @@ local confirmation.
   elephant-foot squish so outer dimensions stay accurate, and unlike a
   fillet it stays self-supporting. [community, consensus]
 - **Chamfer overhung edges** for the same self-supporting reason.
-- **Skip rounding** on cosmetic top edges and radii < 0.4 mm — pure
-  render/STL bloat with no benefit. [community]
+- **Break every edge a hand touches**, top edges included, in the
+  project's style (`form-language.md`). In build123d a fillet is exact
+  geometry and costs nothing. (This replaces an OpenSCAD-era rule to skip
+  cosmetic rounding because of mesh bloat.) Radii < 0.4 mm are still
+  pointless: the nozzle can't draw them.
+
+## Warp
+
+- Long solid members on or near the bed warp in PETG: two solid 10 × 182
+  mm legs under a 182 mm slab lifted. Thin, broken-up bed contact, round
+  bed corners (R ≥ 5), and less plastic above. Details and thresholds in
+  `lean-structure.md`. [measured failure 2026-11-24; fix unverified]
 
 ## Walls & stiffness
+
+- Stiffen with shape (rim, rib, L, curve), not thickness. Section
+  starting points are in `lean-structure.md`. A member over 5 mm thick
+  needs a named load.
 
 - Tune stiffness in order: wall thickness → infill/lightening gap →
   solid border width around lightened faces. [measured: freezer bins]
@@ -72,5 +91,6 @@ local confirmation.
 
 - State bed margin explicitly for the largest family member; don't
   design to the last millimetre of the 220 × 220 × 250 envelope.
-- Estimate print time and filament mass in the design table — an
-  ~20 h part changes how much validation you do first.
+- Put print time and filament mass in the design table, from
+  `printcheck --slice`, not a guess — an ~20 h part changes how much
+  validation you do first.

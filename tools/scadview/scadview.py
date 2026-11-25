@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""scadview - local OpenSCAD live viewer. Stdlib only.
+"""scadview - local live viewer for OpenSCAD or build123d projects. Stdlib only.
 
-Run it from an OpenSCAD project root that has a scadview.json:
+Run it from a project root that has a scadview.json:
 
     python3 /path/to/scadview.py            # serves on the port in scadview.json
     python3 /path/to/scadview.py --port 8770
@@ -27,6 +27,13 @@ targets  - what the Parts list offers. `defines` are extra -D flags; `slow`
 params   - sliders. Only these names are ever passed as -D overrides, and
            every value is coerced to float, so a stray LAN request can't
            inject a flag. A missing `default` is read from params_file.
+engine   - "openscad" (default) or "build123d". With build123d, `build` is
+           the project's build script (default cad/build.py) and `python`
+           the interpreter that has build123d (default $B3D_PYTHON, then
+           b3dpy, then python3). Targets then need no `file`: the target
+           name is passed to the build script, `defines` become --set k=v,
+           and the script must support `--stl FILE TARGET` and
+           `--probe a,b` (see the skill's references/build123d.md).
 probe    - variables (usually derived values) from params_file to show in
            the "derived values" panel with their delta from the defaults.
            Answers "what does this slider actually DO" in ~10 ms, which
@@ -34,7 +41,7 @@ probe    - variables (usually derived values) from params_file to show in
            keeps the part in frame.
 """
 import argparse, hashlib, http.server, json, os, queue, re, socket, uuid
-import subprocess, sys, threading, time, urllib.parse, urllib.request
+import shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -71,16 +78,20 @@ def normalize(raw):
         slow = t.get("slow")
         if slow is True:
             slow = "slow"
-        targets.append({"name": t["name"], "file": t["file"],
+        targets.append({"name": t["name"], "file": t.get("file", ""),
                         "defines": list(t.get("defines", [])), "slow": slow or None})
     params = []
     for p in raw.get("params", []):
         params.append({"name": p["name"], "min": p["min"], "max": p["max"],
                        "step": p.get("step", 0.1), "default": p.get("default"),
                        "tag": p.get("tag", ""), "note": p.get("note", "")})
+    engine = raw.get("engine", "openscad")
     data = {
+        "engine": engine,
+        "build": raw.get("build", "cad/build.py"),
+        "python": raw.get("python") or os.environ.get("B3D_PYTHON") or (shutil.which("b3dpy") or "python3"),
         "port": int(raw.get("port", 8765)),
-        "params_file": raw.get("params_file", "params.scad"),
+        "params_file": raw.get("params_file", "params.scad" if engine == "openscad" else "cad/params.py"),
         "targets": targets,
         "by_name": {t["name"]: t for t in targets},
         "params": params,
@@ -115,11 +126,12 @@ def fill_defaults(data):
 
 # ---------------------------------------------------------------- sources
 def scad_files():
+    exts = (".scad",) if cfg()["engine"] == "openscad" else (".py",)
     out = []
     for root, dirs, files in os.walk(REPO):
-        dirs[:] = [d for d in dirs if d not in (".git", "stl", "viz", ".scadview-cache")]
+        dirs[:] = [d for d in dirs if d not in (".git", "stl", "step", "viz", ".scadview-cache", "__pycache__", ".venv")]
         for f in files:
-            if f.endswith(".scad"):
+            if f.endswith(exts):
                 out.append(os.path.join(root, f))
     return sorted(out)
 
@@ -173,19 +185,33 @@ def render(name, params, quality, data):
             return prev
         os.makedirs(CACHE, exist_ok=True)
         out = os.path.join(CACHE, f"{name}.{sig}.{phash}.stl")
-        argv = [OPENSCAD, "--export-format", "binstl"]
-        for d in tgt["defines"]:
-            argv += ["-D", d]
-        for k, v in sorted(params.items()):
-            argv += ["-D", f"{k}={v}"]
-        argv += quality_flags(quality)
-        argv += ["-o", out, tgt["file"]]
+        if data["engine"] == "build123d":
+            # draft: 0.05 mm chordal is plenty to orbit; fine matches the build
+            argv = [data["python"], data["build"], "--stl", out,
+                    "--stl-tol", "0.05" if quality == "draft" else "0.01"]
+            for d in tgt["defines"]:
+                argv += ["--set", d]
+            for k, v in sorted(params.items()):
+                argv += ["--set", f"{k}={v}"]
+            argv.append(name)
+        else:
+            argv = [OPENSCAD, "--export-format", "binstl"]
+            for d in tgt["defines"]:
+                argv += ["-D", d]
+            for k, v in sorted(params.items()):
+                argv += ["-D", f"{k}={v}"]
+            argv += quality_flags(quality)
+            argv += ["-o", out, tgt["file"]]
         t0 = time.time()
         p = subprocess.run(argv, cwd=REPO, capture_output=True, text=True)
         ms = int((time.time() - t0) * 1000)
         err = p.stderr
-        echo = [l[6:] for l in err.splitlines() if l.startswith("ECHO: ")]
-        bad = [l for l in err.splitlines() if l.startswith(("ERROR", "WARNING", "TRACE"))]
+        if data["engine"] == "build123d":
+            echo = [l for l in p.stdout.splitlines() if l.strip()]
+            bad = [l for l in err.splitlines() if l.strip() and "Fontconfig" not in l][-6:] if p.returncode else []
+        else:
+            echo = [l[6:] for l in err.splitlines() if l.startswith("ECHO: ")]
+            bad = [l for l in err.splitlines() if l.startswith(("ERROR", "WARNING", "TRACE"))]
         ok = p.returncode == 0 and os.path.exists(out)
         rec = {"key": f"{sig}.{phash}", "ok": ok, "ms": ms, "echo": echo,
                "error": "\n".join(bad) if bad else ("exit %d" % p.returncode if not ok else ""),
@@ -207,6 +233,17 @@ def probe(params, names, data):
     named variables, with no geometry evaluated (~10 ms)."""
     if not names:
         return {"ok": True, "values": {}}
+    if data["engine"] == "build123d":
+        argv = [data["python"], data["build"], "--probe", ",".join(names)]
+        for k, v in sorted(params.items()):
+            argv += ["--set", f"{k}={v}"]
+        p = subprocess.run(argv, cwd=REPO, capture_output=True, text=True)
+        line = next((l for l in p.stdout.splitlines() if l.startswith(("PROBE ", "ERROR"))), None)
+        if line is None:
+            return {"ok": False, "error": (p.stderr.strip().splitlines() or ["build script gave no PROBE line"])[-1]}
+        if line.startswith("ERROR"):
+            return {"ok": False, "error": line}
+        return {"ok": True, "values": json.loads(line[6:])}
     os.makedirs(CACHE, exist_ok=True)
     tag = uuid.uuid4().hex[:8]
     scad = os.path.join(CACHE, f"probe-{tag}.scad")
