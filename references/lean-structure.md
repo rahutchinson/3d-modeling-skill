@@ -55,6 +55,25 @@ infill. It costs time and warp force and adds little: stiffness comes from
 where the perimeters are, so moving the same plastic outward into a rim is
 both lighter and stiffer.
 
+## Size to the weakest link
+
+Nothing needs to be stronger than what it hangs from. Write down a design
+load, find the weakest thing in the chain (often tape, a screw in
+particleboard, a magnet), and size every member to that, with the members
+in order: each one a little stronger than the one it hangs from, never
+several times stronger. The camera swing mount (2026-11-27) hung from a
+Ø50 tape pad, yet its upright was 2.3× stronger than its bar, and its bar
+far stronger than the tape. Sizing to a stated 30 N pull took it from
+80.5 g to 66.1 g with every fit check still passing. Put the design load
+in `params.py` and a guard rail on the section modulus, so the number is
+explicit and can be argued with.
+
+**Windows only save plastic in wide faces.** A member under about 20 mm
+wide, sliced with 4 walls, is already all perimeter: cutting a slot in it
+makes two rails with *more* perimeter, and it comes out heavier and
+weaker. On narrow members the saving is in the section (width × depth),
+not in holes. Check with `printcheck --slice`, not with the cm³ figure.
+
 ## Moves, in the order to reach for them
 
 - **Open the middle.** A floor under a rigid object becomes a ring or a

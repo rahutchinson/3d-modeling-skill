@@ -150,6 +150,20 @@ Conventions, mapped from the OpenSCAD ones:
   and only `printcheck`'s bridge flag showed it (styleboard, 2026-11-24).
   Use `form.round2d(face, r)`, which rebuilds the face from its own wire
   first. After any 2D fillet, check the result's bounding box or area.
+- **A chamfer bigger than a plan corner's radius fails the whole loop.**
+  Top-edge chamfer 1.5 on a prism whose vertical corners were filleted
+  r 1.0: "Failed creating a chamfer". The chamfer insets the arc to a
+  negative radius. Keep plan radii above the edge chamfer. A `try` that
+  falls back silently hides this, so check the volume changed.
+- **Some failures are segfaults, not exceptions** (exit 245, nothing to
+  catch): `offset()` of a `make_hull` face built from a circle and a line,
+  and a large-radius fillet (r 40) on a 4° corner. Run the suspect line
+  under `python -X faulthandler` to find it. Draw the smaller outline
+  directly instead of offsetting, and leave very shallow corners alone.
+- **Unite outlines in 2D, extrude once.** A hull extruded and then united
+  with a box (sharing a face) left a seam that chamfers failed on. And a
+  hull that ends on a circle the same width as the strip it joins is a
+  tangent join that broke the STEP round trip: end the hull on a `Line`.
 - **A loft between two rounded rectangles with unrelated radii is steeper
   than 45° at the corners.** Loft between an outline and its `offset`
   (`form.inset`) and the slope is the same all the way round.

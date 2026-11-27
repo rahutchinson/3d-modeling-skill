@@ -124,6 +124,11 @@ r=...)`, then `form.crisp` on the window rims. A feature that stands up
 from the bed (a tab, an upright) is drawn in *its own* plane with the same
 soft outline, and its edges are chamfered.
 
+"Open in the middle" applies to faces, not to bars: a narrow arm or post
+stays solid (`lean-structure.md`, "Windows only save plastic in wide
+faces"). On those, the blend is the outline (the hub runs tangent into the
+arm) and the chamfers.
+
 The pure styles above stay available when a project asks for one (a solid
 sealing face can't be skeletal; a hidden jig can be plain facet).
 

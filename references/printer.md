@@ -26,6 +26,13 @@
 The most valuable section of this skill. One entry per empirical
 finding. Newest first. Format: value, part/coupon, date, verdict.
 
+- **An arm 2–3× stronger than what it hangs from is plastic that can't be
+  used.** Camera swing mount rev H → I: bar 20 → 14 wide, upright 30 → 20.4
+  wide and 10 → 8 thick, sized to a 30 N pull at the camera. Sliced (4
+  walls, 30% gyroid) 80.5 g / 9.6 h → 66.1 g / 7.9 h. Slots in the 14 mm
+  bar would have saved nothing. **Not printed yet: log the result, and
+  whether it feels stiff enough.** [design, 2026-11-27, camera-swing-mount]
+
 - **A solid tray on solid legs: too much plastic, needed support, WARPED.**
   Kettle scale stand rev C (from a paperloop sketch): 182 × 182 mm, a 4 mm
   solid floor and 8 mm lip on two solid 10 × 182 × 38 mm legs. 299 cm³,
