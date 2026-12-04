@@ -89,6 +89,14 @@ finding. Newest first. Format: value, part/coupon, date, verdict.
   value for friction-free hook-over clamps on rigid objects. It is a third
   kind of fit, different from finger joints (0.15/side) and stacking pockets
   (0.8). [measured, 2026-09, magtag-monitor-mount]
+- **Drop-in pocket for a 7" display (165 × 101 glass + PCB), 0.4 mm per
+  side: TOO TIGHT.** This is a 16 mm deep pocket in a frame printed
+  rear-down, with the pocket walls vertical. User verdict: "a little too
+  tight". Caveat: the 165 mm width was a placeholder (too long for the
+  calipers), so part of the interference may be dimensional, not
+  clearance. Now 0.7/side, unverified. Long perimeter fits around a
+  rigid panel want more than the 0.6 total that worked for the clamp.
+  [measured, 2026-12-04, seven-screen-holder]
 - **Finger-joint clearance, flat-printed panels**: 0.30 mm per side is
   **too loose** — visible play at the corner on the freezer v5 1×1.
   That number was inherited from a v3 guess and never validated. Now

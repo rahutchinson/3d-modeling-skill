@@ -172,6 +172,33 @@ Conventions, mapped from the OpenSCAD ones:
   import, which `b3dpy` filters out. The worker image installs
   `fonts-liberation` at the same path.
 - **Python 3.14 has no OCP wheels yet.** The shared venv is 3.13.
+- **`export_stl` tolerance is RELATIVE, and lofts come out faceted.** It
+  meshes with deflection = tolerance x the face size. Cylinders and cones
+  are saved by the angular tolerance, but a lofted (`BSPLINE`) face is not:
+  the rainwater collector's 140 mm funnel exported as flat facets 0.28 mm
+  off the surface at "0.01 mm", and that is what the viewer showed. The STEP
+  was smooth all along. For a shape with spline faces, mesh it yourself with
+  `BRepMesh_IncrementalMesh(shape.wrapped, tol, False, ang, True)` and write
+  it with `StlAPI_Writer`. Shapes with no spline faces can keep
+  `export_stl`. [measured 2026-11-30]
+
+  ```python
+  from OCP.BRepMesh import BRepMesh_IncrementalMesh
+  from OCP.BRepTools import BRepTools
+  from OCP.StlAPI import StlAPI_Writer
+
+  def write_stl(shape, path, tol=0.01):
+      ang = min(0.1, tol * 10)
+      if not any(f.geom_type == GeomType.BSPLINE for f in shape.faces()):
+          export_stl(shape, str(path), tolerance=tol, angular_tolerance=ang)
+          return
+      BRepTools.Clean_s(shape.wrapped)
+      BRepMesh_IncrementalMesh(shape.wrapped, tol, False, ang, True)
+      w = StlAPI_Writer()
+      w.ASCIIMode = False
+      if not w.Write(shape.wrapped, str(path)):
+          raise SystemExit(f"{path}: STL write failed")
+  ```
 
 ## Verification
 
