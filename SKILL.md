@@ -65,6 +65,8 @@ clearance number.**
 - `tools/scadview/README.md` — the live viewer: config, deep links, API.
 - `tools/scadserver/README.md` — the render server: `OPENSCAD=rscad make`
   sends every openscad call to another machine and writes the outputs back.
+- `tools/git/design-commit` — commits a project to `design/<project>`
+  without touching the shared checkout; `--merge` sends it to main once printed.
 - `tools/printlog/README.md` — the shared print history: what has been
   printed, failed, or never printed, across every project and machine.
 - `tools/b3d/` — `install.sh` (the shared build123d venv, `b3dpy`, and the
@@ -111,6 +113,33 @@ clearance number.**
 8. After the user reports print results, record them in `printer.md`
    (measured section) — that's how this skill gets smarter — **and** in
    the print history with `printlog log` (see below).
+   Then merge the design branch (next section).
+
+## Git: design on a branch, merge to main when printed
+
+The user's rule (2026-12-06): **every design change is committed to a
+branch, and goes to main only once it has been printed.** In `3d-prints`
+the branch is `design/<project>`.
+
+- **Commit with `tools/git/design-commit <project-dir> "<message>"`**, after
+  each version that builds and passes its checks and budget. Don't wait to
+  be asked. Never `git switch` or `git checkout` in the `3d-prints` checkout:
+  other sessions edit other projects in that same working tree, and
+  switching would carry their uncommitted files onto your branch (or yours
+  onto theirs). The tool builds the commit with a private index, so HEAD,
+  the shared index and everyone else's files stay as they were. No
+  worktrees either: they get left behind unmerged.
+- **When it is printed, run `tools/git/design-commit --merge <project-dir>`.**
+  It merges `design/<project>` into main (`--no-ff`), pushes main, and
+  deletes the branch. "Printed" means the user says so, or `printlog status`
+  shows a part `printed`. Merge then, not when a print starts. A failed print
+  stays on the branch until the fix prints. Before merging, check
+  `git log origin/main..main`: the push sends every other session's
+  unpushed commits on main too, so tell the user what else went out.
+- A gauge or coupon print counts as printed only for the gauges. The
+  project merges when its real parts print.
+- Hand-off mentions the branch: "committed to `design/<project>`; it goes
+  to main when you print it."
 
 ## The tablet sketch flow has its own copy of these rules
 

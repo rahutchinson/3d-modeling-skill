@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# design-commit: commit a project's folder to its design branch without
+# touching the checkout. Other sessions share the 3d-prints working tree, so
+# never `git switch` in it: this builds the commit with a private index.
+#
+#   design-commit <project-dir> [message]     -> commit to design/<project>
+#   design-commit --merge <project-dir>       -> it was printed: merge into main and push
+#
+# The branch starts from main the first time and from itself after that. Only
+# files under <project-dir> go in (respecting .gitignore). HEAD, the shared
+# index and every other file in the working tree are left alone.
+set -euo pipefail
+
+merge=0
+if [[ ${1:-} == --merge ]]; then merge=1; shift; fi
+dir=${1:?usage: design-commit [--merge] <project-dir> [message]}
+dir=$(cd "$dir" && pwd)
+root=$(git -C "$dir" rev-parse --show-toplevel)
+proj=${dir#"$root"/}
+[[ $proj == "$dir" || $proj == */* ]] && { echo "design-commit: give a top-level project folder of $root" >&2; exit 2; }
+branch=design/$proj
+cd "$root"
+
+commit_project() {   # $1 = message; commits the folder to $branch with a private index
+  local base idx tree commit
+  if git rev-parse -q --verify "refs/heads/$branch" >/dev/null; then base=$branch; else base=main; fi
+  idx=$(mktemp "${TMPDIR:-/tmp}/design-commit.XXXXXX")
+  GIT_INDEX_FILE=$idx git read-tree "$base"
+  GIT_INDEX_FILE=$idx git add -A -- "$proj"
+  tree=$(GIT_INDEX_FILE=$idx git write-tree); rm -f "$idx"
+  if [[ $tree == $(git rev-parse "$base^{tree}") ]]; then echo "$branch: nothing new in $proj"; return; fi
+  commit=$(printf '%s\n' "$1" | git commit-tree "$tree" -p "$(git rev-parse "$base")")
+  git update-ref "refs/heads/$branch" "$commit"
+  echo "$branch $(git rev-parse --short "$commit"): ${1%%$'\n'*}"
+  git diff --stat "$base" "$commit" | tail -1
+}
+
+if (( merge )); then
+  git rev-parse -q --verify "refs/heads/$branch" >/dev/null || { echo "no branch $branch" >&2; exit 1; }
+  commit_project "$proj: last changes before merge"       # the branch must hold what is on disk
+  # merge in the object store, not the working tree: the shared checkout's
+  # files are already what the branch holds, and nobody else's are touched
+  old=$(git rev-parse main)
+  tree=$(git merge-tree --write-tree main "$branch") || { echo "merge conflicts; resolve by hand" >&2; exit 1; }
+  m=$(printf '%s: printed, merge %s\n' "$proj" "$branch" | git commit-tree "$tree" -p "$old" -p "$branch")
+  git update-ref refs/heads/main "$m" "$old"
+  [[ $(git symbolic-ref --short HEAD) == main ]] && git reset -q -- "$proj"   # index entries for the folder only
+  echo "unpushed on main besides this merge:"; git log --oneline origin/main.."$old" | sed 's/^/  /'
+  git push origin main
+  git branch -D "$branch"
+  git push origin --delete "$branch" 2>/dev/null || true
+  exit 0
+fi
+
+commit_project "${2:-"$proj: design update"}"
