@@ -26,6 +26,19 @@
 The most valuable section of this skill. One entry per empirical
 finding. Newest first. Format: value, part/coupon, date, verdict.
 
+- **Crush-rib socket for a Ø23 pole, ribs to Ø22.6 (0.2 mm crush per
+  side), in two 25 mm bands: WORKS.** Xmas tree stand hub: a Ø24 bore
+  printed vertically, 6 half-round ribs (r 1.2) with 45° ends, one band at
+  the mouth and one at the bottom of a 120 mm socket. Four legs on 30 mm
+  vertical dovetails (8 mm neck, 45° flanks, 0.2 mm per face, with a 45°
+  heel stop) drop into the hub. All PETG, printed as they stand, no
+  support. User verdict: "it worked great". This is the second confirmation
+  of the 0.2 mm/side dovetail (after by-door-hooks). **Rule: for a deep
+  press fit, grip in two short bands, not over the full length.** The
+  gauge set was designed but not reported as printed, so 22.6 is a good
+  value rather than the best of a sweep. [measured, 2026-12-07,
+  xmas-tree-stand]
+
 - **An arm 2–3× stronger than what it hangs from is plastic that can't be
   used.** Camera swing mount rev H → I: bar 20 → 14 wide, upright 30 → 20.4
   wide and 10 → 8 thick, sized to a 30 N pull at the camera. Sliced (4
